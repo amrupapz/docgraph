@@ -1,0 +1,17 @@
+INVOICE
+
+From: Initech LLC
+Bill To: Northwind Traders Pte Ltd
+Invoice Number: IT-3002
+Date: 2024-03-12
+Due Date: 2024-03-27
+Currency: SGD
+Contract Ref: C-2023-007
+P.O. #: PO-7702
+
+Items (description | qty | unit price | amount)
+- Scanner maintenance visit | 1 | 320.00 | 320.00
+
+Subtotal: 320.00
+Tax: 28.80
+Total: 348.80

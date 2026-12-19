@@ -1,0 +1,16 @@
+INVOICE
+
+From: Acme Corporation
+Bill To: Northwind Traders
+Invoice Number: INV-1002
+Date: 2026-01-15
+Due Date: 2026-02-14
+Currency: SGD
+Contract Ref: C-2024-001
+
+Items (description | qty | unit price | amount)
+- Hex bolts M8, box of 500 | 30 | 45.00 | 1,350.00
+
+Subtotal: 1,350.00
+Tax: 121.50
+Total: 1,471.50

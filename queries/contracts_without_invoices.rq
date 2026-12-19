@@ -1,0 +1,10 @@
+# Contracts that no invoice has been billed under yet
+PREFIX dg: <https://example.org/docgraph/ontology#>
+SELECT ?contractNumber (GROUP_CONCAT(?party; separator=" / ") AS ?parties) ?start ?end
+WHERE {
+  ?c a dg:Contract ; dg:contractNumber ?contractNumber ; dg:effectiveDate ?start ;
+     dg:hasParty/dg:legalName ?party .
+  OPTIONAL { ?c dg:expirationDate ?end }
+  FILTER NOT EXISTS { ?inv dg:governedBy ?c }
+}
+GROUP BY ?contractNumber ?start ?end

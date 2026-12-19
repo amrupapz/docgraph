@@ -1,0 +1,6 @@
+# Organizations printed under more than one name (entity resolution evidence)
+PREFIX dg: <https://example.org/docgraph/ontology#>
+SELECT ?legalName (COUNT(DISTINCT ?alt) AS ?variants) (GROUP_CONCAT(DISTINCT ?alt; separator=" | ") AS ?seenAs)
+WHERE { ?org dg:legalName ?legalName ; dg:alternateName ?alt . }
+GROUP BY ?legalName
+HAVING (COUNT(DISTINCT ?alt) > 1)

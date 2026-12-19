@@ -1,0 +1,12 @@
+SERVICES AGREEMENT
+
+Contract Number: C-2025-014
+Party A: Globex Ltd
+Party B: Northwind Traders Pte Ltd
+Effective Date: 2025-03-01
+Expiration Date: 2027-02-28
+Payment Terms: Net 45
+
+Globex Ltd (hereinafter "Provider") agrees to deliver logistics consulting
+services to the Buyer. The term of this agreement is two years from the
+effective date.

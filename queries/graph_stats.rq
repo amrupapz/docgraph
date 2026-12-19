@@ -1,0 +1,6 @@
+# Instance counts per ontology class
+PREFIX dg: <https://example.org/docgraph/ontology#>
+SELECT (STRAFTER(STR(?c), "#") AS ?class) (COUNT(?s) AS ?instances)
+WHERE { ?s a ?c . FILTER (STRSTARTS(STR(?c), STR(dg:))) }
+GROUP BY ?c
+ORDER BY ?c

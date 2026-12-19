@@ -1,0 +1,9 @@
+# Total invoiced amount per vendor, across every name variant the vendor appears under
+PREFIX dg: <https://example.org/docgraph/ontology#>
+SELECT ?vendor ?currency (COUNT(?inv) AS ?invoices) (SUM(?total) AS ?spend)
+WHERE {
+  ?inv a dg:Invoice ; dg:issuedBy ?org ; dg:totalAmount ?total ; dg:currency ?currency .
+  ?org dg:legalName ?vendor .
+}
+GROUP BY ?vendor ?currency
+ORDER BY DESC(?spend)

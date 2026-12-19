@@ -1,0 +1,25 @@
+{
+  "id": "invoice-deliveryDate",
+  "property": "deliveryDate",
+  "label": "delivery date",
+  "domain": "Invoice",
+  "datatype": "http://www.w3.org/2001/XMLSchema#date",
+  "max_count": 1,
+  "printed_labels": [
+    "Delivery Date"
+  ],
+  "comment": "Delivery date as printed on invoices, e.g. '2025-06-01'.",
+  "evidence": [
+    {
+      "document": "invoice/acme/INV-1003",
+      "source_file": "invoice_acme_1003.txt",
+      "label": "Delivery Date",
+      "value": "2025-06-01"
+    }
+  ],
+  "status": "rejected",
+  "created": "2026-12-19T11:17:26+00:00",
+  "decided": "2026-12-19T11:18:00+00:00",
+  "reason": "Tracked in the logistics system",
+  "version": null
+}

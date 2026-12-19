@@ -1,0 +1,17 @@
+INVOICE
+
+From: Globex Ltd
+Bill To: Northwind Traders Pte Ltd
+Invoice Number: GX-2001
+Date: 2025-05-02
+Due Date: 2025-06-16
+Currency: USD
+Contract Ref: C-2025-014
+
+Items (description | qty | unit price | amount)
+- Logistics consulting, hours | 40 | 150.00 | 6,000.00
+- Route audit report | 1 | 1,200.00 | 1,200.00
+
+Subtotal: 7,200.00
+Tax: 0.00
+Total: 7,500.00

@@ -1,0 +1,182 @@
+@prefix dg:     <https://example.org/docgraph/ontology#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix schema: <https://schema.org/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# ---------------------------------------------------------------------------
+# Ontology header
+# ---------------------------------------------------------------------------
+<https://example.org/docgraph/ontology>
+    a owl:Ontology ;
+    rdfs:label "DocGraph business document ontology"@en ;
+    dcterms:description "Classes and properties for invoices, contracts and the organizations they connect. Populated from OCR + LLM extraction; validated with SHACL (see shapes.ttl)."@en ;
+    owl:versionInfo "0.2.0" ;
+    owl:versionIRI <https://example.org/docgraph/ontology/0.2.0> ;
+    owl:priorVersion <https://example.org/docgraph/ontology/0.1.1> .
+
+# ---------------------------------------------------------------------------
+# Classes
+# ---------------------------------------------------------------------------
+dg:Document a owl:Class ;
+    rdfs:label "Document"@en ;
+    rdfs:comment "Any business document processed by the pipeline."@en ;
+    skos:closeMatch schema:DigitalDocument .
+
+dg:Invoice a owl:Class ;
+    rdfs:subClassOf dg:Document ;
+    rdfs:label "Invoice"@en ;
+    skos:closeMatch schema:Invoice .
+
+dg:Contract a owl:Class ;
+    rdfs:subClassOf dg:Document ;
+    rdfs:label "Contract"@en ;
+    rdfs:comment "A commercial agreement between two or more organizations."@en .
+
+dg:Organization a owl:Class ;
+    rdfs:label "Organization"@en ;
+    rdfs:comment "A legal entity. One node per real-world entity, after entity resolution."@en ;
+    skos:closeMatch schema:Organization .
+
+dg:LineItem a owl:Class ;
+    rdfs:label "Line item"@en ;
+    rdfs:comment "One billed line on an invoice."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( dg:Invoice dg:Contract ) .
+
+# ---------------------------------------------------------------------------
+# Object properties
+# ---------------------------------------------------------------------------
+dg:issuedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "issued by"@en ;
+    rdfs:domain dg:Invoice ;
+    rdfs:range dg:Organization .
+
+dg:billedTo a owl:ObjectProperty ;
+    rdfs:label "billed to"@en ;
+    rdfs:domain dg:Invoice ;
+    rdfs:range dg:Organization .
+
+dg:hasLineItem a owl:ObjectProperty ;
+    rdfs:label "has line item"@en ;
+    rdfs:domain dg:Invoice ;
+    rdfs:range dg:LineItem .
+
+dg:governedBy a owl:ObjectProperty ;
+    rdfs:label "governed by"@en ;
+    rdfs:comment "Links an invoice to the contract it is billed under."@en ;
+    rdfs:domain dg:Invoice ;
+    rdfs:range dg:Contract .
+
+dg:hasParty a owl:ObjectProperty ;
+    rdfs:label "has party"@en ;
+    rdfs:domain dg:Contract ;
+    rdfs:range dg:Organization .
+
+# ---------------------------------------------------------------------------
+# Datatype properties
+# ---------------------------------------------------------------------------
+dg:legalName a owl:DatatypeProperty ;
+    rdfs:label "legal name"@en ;
+    rdfs:comment "Canonical name chosen by entity resolution."@en ;
+    rdfs:domain dg:Organization ; rdfs:range xsd:string .
+
+dg:alternateName a owl:DatatypeProperty ;
+    rdfs:label "alternate name"@en ;
+    rdfs:comment "Every surface form seen in source documents."@en ;
+    rdfs:domain dg:Organization ; rdfs:range xsd:string .
+
+dg:invoiceNumber a owl:DatatypeProperty ;
+    rdfs:domain dg:Invoice ; rdfs:range xsd:string .
+
+dg:contractNumber a owl:DatatypeProperty ;
+    rdfs:domain dg:Contract ; rdfs:range xsd:string .
+
+dg:issueDate a owl:DatatypeProperty ;
+    rdfs:domain dg:Invoice ; rdfs:range xsd:date .
+
+dg:dueDate a owl:DatatypeProperty ;
+    rdfs:domain dg:Invoice ; rdfs:range xsd:date .
+
+dg:effectiveDate a owl:DatatypeProperty ;
+    rdfs:domain dg:Contract ; rdfs:range xsd:date .
+
+dg:expirationDate a owl:DatatypeProperty ;
+    rdfs:domain dg:Contract ; rdfs:range xsd:date .
+
+dg:paymentTermsDays a owl:DatatypeProperty ;
+    rdfs:comment "Net payment terms in days, e.g. 30 for Net 30."@en ;
+    rdfs:domain dg:Contract ; rdfs:range xsd:integer .
+
+dg:currency a owl:DatatypeProperty ;
+    rdfs:comment "ISO 4217 code."@en ;
+    rdfs:range xsd:string .
+
+dg:totalAmount a owl:DatatypeProperty ;
+    rdfs:domain dg:Invoice ; rdfs:range xsd:decimal .
+
+dg:taxAmount a owl:DatatypeProperty ;
+    rdfs:domain dg:Invoice ; rdfs:range xsd:decimal .
+
+dg:description a owl:DatatypeProperty ;
+    rdfs:domain dg:LineItem ; rdfs:range xsd:string .
+
+dg:quantity a owl:DatatypeProperty ;
+    rdfs:domain dg:LineItem ; rdfs:range xsd:decimal .
+
+dg:unitPrice a owl:DatatypeProperty ;
+    rdfs:domain dg:LineItem ; rdfs:range xsd:decimal .
+
+dg:lineTotal a owl:DatatypeProperty ;
+    rdfs:domain dg:LineItem ; rdfs:range xsd:decimal .
+
+# Money ----------------------------------------------------------------------
+# Amounts are plain decimals; their currency is a separate property on the invoice.
+# dg:currencyGivenBy records that link, so tools can tell which numbers are money
+# and must never be added across currencies (see the guardrail in nl2sparql.py).
+dg:currencyGivenBy a owl:AnnotationProperty ;
+    rdfs:label "currency given by"@en ;
+    rdfs:comment "On a monetary property: the property that holds its ISO 4217 currency. Values in different currencies must not be summed or averaged together."@en .
+
+dg:totalAmount dg:currencyGivenBy dg:currency .
+dg:taxAmount   dg:currencyGivenBy dg:currency .
+dg:lineTotal   dg:currencyGivenBy dg:currency .
+dg:unitPrice   dg:currencyGivenBy dg:currency .
+
+# Schema evolution -------------------------------------------------------------
+dg:printedLabel a owl:AnnotationProperty ;
+    rdfs:label "printed label"@en ;
+    rdfs:comment "A label as it appears on source documents (e.g. 'PO Number'). Extraction maps a printed field to the property whose printed labels match it. Added by `docgraph evolve` when a proposal is approved."@en .
+
+# Provenance -----------------------------------------------------------------
+dg:sourceFile a owl:DatatypeProperty ;
+    rdfs:comment "File the document node was extracted from."@en ;
+    rdfs:domain dg:Document ; rdfs:range xsd:string .
+
+dg:extractedBy a owl:DatatypeProperty ;
+    rdfs:comment "Extractor that produced the record (offline or provider/model)."@en ;
+    rdfs:domain dg:Document ; rdfs:range xsd:string .
+
+dg:extractionConfidence a owl:DatatypeProperty ;
+    rdfs:comment "Share of extracted values found in the source text, minus 0.1 per missing key field. Computed from evidence, not reported by the model."@en ;
+    rdfs:domain dg:Document ; rdfs:range xsd:decimal .
+
+dg:ungroundedValue a owl:DatatypeProperty ;
+    rdfs:comment "An extracted value (as 'field = value') that could not be found in the source text: a likely extraction error or hallucination."@en ;
+    rdfs:domain dg:Document ; rdfs:range xsd:string .
+
+dg:contractReference a owl:DatatypeProperty ;
+    rdfs:comment "Contract number as printed on the invoice, kept even when it cannot be resolved to a dg:Contract."@en ;
+    rdfs:domain dg:Invoice ; rdfs:range xsd:string .
+
+# Added in 0.2.0 (proposal invoice-purchaseOrderNumber) --------------------------------
+dg:purchaseOrderNumber a owl:DatatypeProperty ;
+    rdfs:label "purchase order number"@en ;
+    rdfs:comment "Purchase order number as printed on invoices, e.g. 'PO-7781'."@en ;
+    rdfs:domain dg:Invoice ;
+    rdfs:range xsd:string ;
+    dg:printedLabel "P.O. #", "PO Number", "Purchase Order No." .

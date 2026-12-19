@@ -1,0 +1,18 @@
+INVOICE
+
+From: Acme Corporation
+Bill To: Northwind Traders Pte Ltd
+Invoice Number: INV-1003
+Date: 2025-06-05
+Due Date: 2025-07-05
+Currency: SGD
+Contract Ref: C-2024-001
+Purchase Order No.: PO-7781
+Delivery Date: 2025-06-01
+
+Items (description | qty | unit price | amount)
+- Hex bolts M8, box of 500 | 12 | 45.00 | 540.00
+
+Subtotal: 540.00
+Tax: 48.60
+Total: 588.60

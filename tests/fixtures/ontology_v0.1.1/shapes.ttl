@@ -1,0 +1,191 @@
+@prefix dg:   <https://example.org/docgraph/ontology#> .
+@prefix dgsh: <https://example.org/docgraph/shapes#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+# Prefix declarations used by the SPARQL-based constraints below.
+dgsh:
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "dg" ; sh:namespace "https://example.org/docgraph/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# ===========================================================================
+# Invoice
+# ===========================================================================
+dgsh:InvoiceShape
+    a sh:NodeShape ;
+    sh:targetClass dg:Invoice ;
+
+    sh:property [
+        sh:path dg:invoiceNumber ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Invoice must have exactly one invoice number." ] ;
+
+    sh:property [
+        sh:path dg:issuedBy ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class dg:Organization ;
+        sh:message "Invoice must be issued by exactly one organization." ] ;
+
+    sh:property [
+        sh:path dg:issueDate ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "Invoice must have one valid issue date." ] ;
+
+    sh:property [
+        sh:path dg:dueDate ;
+        sh:maxCount 1 ; sh:datatype xsd:date ] ;
+
+    sh:property [
+        sh:path dg:totalAmount ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minExclusive 0 ;
+        sh:message "Invoice total must be one positive decimal." ] ;
+
+    sh:property [
+        sh:path dg:currency ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[A-Z]{3}$" ;
+        sh:message "Invoice needs one ISO 4217 currency code." ] ;
+
+    sh:property [
+        sh:path dg:hasLineItem ;
+        sh:minCount 1 ; sh:class dg:LineItem ;
+        sh:severity sh:Warning ;
+        sh:message "Invoice has no line items; total cannot be cross-checked." ] ;
+
+    sh:property [
+        sh:path dg:governedBy ;
+        sh:maxCount 1 ; sh:class dg:Contract ] ;
+
+    # Due date must not precede issue date.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes dgsh: ;
+        sh:message "Due date {?due} is before issue date {?issued}." ;
+        sh:select """
+            SELECT $this ?due ?issued WHERE {
+                $this dg:dueDate ?due ; dg:issueDate ?issued .
+                FILTER (?due < ?issued)
+            }""" ] ;
+
+    # Line totals + tax must equal the invoice total (1 cent tolerance).
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes dgsh: ;
+        sh:message "Line items ({?lines}) plus tax ({?tax}) do not add up to total {?total}." ;
+        sh:select """
+            SELECT $this ?lines ?tax ?total WHERE {
+                {
+                    SELECT $this (SUM(?lt) AS ?lines) WHERE {
+                        $this dg:hasLineItem/dg:lineTotal ?lt .
+                    } GROUP BY $this
+                }
+                $this dg:totalAmount ?total .
+                OPTIONAL { $this dg:taxAmount ?t }
+                BIND (COALESCE(?t, 0.0) AS ?tax)
+                FILTER (ABS(?lines + ?tax - ?total) > 0.01)
+            }""" ] ;
+
+    # Cross-document rule: the issuer must be a party to the governing contract.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes dgsh: ;
+        sh:message "Issuer {?issuer} is not a party to governing contract {?contract}." ;
+        sh:select """
+            SELECT $this ?issuer ?contract WHERE {
+                $this dg:issuedBy ?issuer ; dg:governedBy ?contract .
+                FILTER NOT EXISTS { ?contract dg:hasParty ?issuer }
+            }""" ] .
+
+# Contract-linkage checks that need a human look but do not block on their own.
+# SHACL severity is a property of the shape, so warnings live in their own shape.
+dgsh:InvoiceContractWarningShape
+    a sh:NodeShape ;
+    sh:targetClass dg:Invoice ;
+    sh:severity sh:Warning ;
+
+    # Cross-document rule: issue date should fall inside the contract term.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes dgsh: ;
+        sh:message "Issued {?issued}, outside contract {?contract} term ({?start} to {?end})." ;
+        sh:select """
+            SELECT $this ?issued ?contract ?start ?end WHERE {
+                $this dg:issueDate ?issued ; dg:governedBy ?contract .
+                ?contract dg:effectiveDate ?start .
+                OPTIONAL { ?contract dg:expirationDate ?end }
+                FILTER (?issued < ?start || (BOUND(?end) && ?issued > ?end))
+            }""" ] ;
+
+    # The invoice cites a contract number we have no record of.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes dgsh: ;
+        sh:message "Contract reference {?ref} does not match any known contract." ;
+        sh:select """
+            SELECT $this ?ref WHERE {
+                $this dg:contractReference ?ref .
+                FILTER NOT EXISTS { $this dg:governedBy ?c }
+            }""" ] .
+
+# ===========================================================================
+# Line item
+# ===========================================================================
+dgsh:LineItemShape
+    a sh:NodeShape ;
+    sh:targetClass dg:LineItem ;
+    sh:property [ sh:path dg:description ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path dg:quantity ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minExclusive 0 ] ;
+    sh:property [ sh:path dg:unitPrice ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path dg:lineTotal ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes dgsh: ;
+        sh:message "Line total {?lt} is not quantity {?q} x unit price {?p}." ;
+        sh:select """
+            SELECT $this ?q ?p ?lt WHERE {
+                $this dg:quantity ?q ; dg:unitPrice ?p ; dg:lineTotal ?lt .
+                FILTER (ABS(?q * ?p - ?lt) > 0.01)
+            }""" ] .
+
+# ===========================================================================
+# Contract
+# ===========================================================================
+dgsh:ContractShape
+    a sh:NodeShape ;
+    sh:targetClass dg:Contract ;
+    sh:property [
+        sh:path dg:contractNumber ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [
+        sh:path dg:hasParty ;
+        sh:minCount 2 ; sh:class dg:Organization ;
+        sh:message "A contract needs at least two parties." ] ;
+    sh:property [
+        sh:path dg:effectiveDate ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [
+        sh:path dg:expirationDate ;
+        sh:maxCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [
+        sh:path dg:paymentTermsDays ;
+        sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:maxInclusive 180 ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes dgsh: ;
+        sh:message "Expiration {?end} is not after effective date {?start}." ;
+        sh:select """
+            SELECT $this ?start ?end WHERE {
+                $this dg:effectiveDate ?start ; dg:expirationDate ?end .
+                FILTER (?end <= ?start)
+            }""" ] .
+
+# ===========================================================================
+# Organization
+# ===========================================================================
+dgsh:OrganizationShape
+    a sh:NodeShape ;
+    sh:targetClass dg:Organization ;
+    sh:property [
+        sh:path dg:legalName ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Organization must have exactly one canonical legal name." ] .

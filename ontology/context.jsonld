@@ -1,0 +1,47 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "dg": "https://example.org/docgraph/ontology#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "@base": "https://example.org/docgraph/id/",
+
+    "Invoice": "dg:Invoice",
+    "Contract": "dg:Contract",
+    "Organization": "dg:Organization",
+    "LineItem": "dg:LineItem",
+
+    "issuedBy": { "@id": "dg:issuedBy", "@type": "@id" },
+    "billedTo": { "@id": "dg:billedTo", "@type": "@id" },
+    "governedBy": { "@id": "dg:governedBy", "@type": "@id" },
+    "hasParty": { "@id": "dg:hasParty", "@type": "@id", "@container": "@set" },
+    "hasLineItem": { "@id": "dg:hasLineItem", "@container": "@set" },
+
+    "legalName": "dg:legalName",
+    "alternateName": { "@id": "dg:alternateName", "@container": "@set" },
+
+    "invoiceNumber": "dg:invoiceNumber",
+    "contractNumber": "dg:contractNumber",
+    "contractReference": "dg:contractReference",
+
+    "issueDate": { "@id": "dg:issueDate", "@type": "xsd:date" },
+    "dueDate": { "@id": "dg:dueDate", "@type": "xsd:date" },
+    "effectiveDate": { "@id": "dg:effectiveDate", "@type": "xsd:date" },
+    "expirationDate": { "@id": "dg:expirationDate", "@type": "xsd:date" },
+    "paymentTermsDays": { "@id": "dg:paymentTermsDays", "@type": "xsd:integer" },
+
+    "currency": "dg:currency",
+    "totalAmount": { "@id": "dg:totalAmount", "@type": "xsd:decimal" },
+    "taxAmount": { "@id": "dg:taxAmount", "@type": "xsd:decimal" },
+
+    "description": "dg:description",
+    "quantity": { "@id": "dg:quantity", "@type": "xsd:decimal" },
+    "unitPrice": { "@id": "dg:unitPrice", "@type": "xsd:decimal" },
+    "lineTotal": { "@id": "dg:lineTotal", "@type": "xsd:decimal" },
+
+    "sourceFile": "dg:sourceFile",
+    "extractedBy": "dg:extractedBy",
+    "extractionConfidence": { "@id": "dg:extractionConfidence", "@type": "xsd:decimal" },
+    "ungroundedValue": { "@id": "dg:ungroundedValue", "@container": "@set" },
+    "purchaseOrderNumber": "dg:purchaseOrderNumber"
+  }
+}

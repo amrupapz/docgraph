@@ -1,0 +1,39 @@
+{
+  "id": "invoice-purchaseOrderNumber",
+  "property": "purchaseOrderNumber",
+  "label": "purchase order number",
+  "domain": "Invoice",
+  "datatype": "http://www.w3.org/2001/XMLSchema#string",
+  "max_count": 1,
+  "printed_labels": [
+    "P.O. #",
+    "PO Number",
+    "Purchase Order No."
+  ],
+  "comment": "Purchase order number as printed on invoices, e.g. 'PO-7781'.",
+  "evidence": [
+    {
+      "document": "invoice/acme/INV-1003",
+      "source_file": "invoice_acme_1003.txt",
+      "label": "Purchase Order No.",
+      "value": "PO-7781"
+    },
+    {
+      "document": "invoice/globex/GX-2003",
+      "source_file": "invoice_globex_2003.txt",
+      "label": "PO Number",
+      "value": "PO-7790"
+    },
+    {
+      "document": "invoice/initech/IT-3002",
+      "source_file": "invoice_initech_3002.txt",
+      "label": "P.O. #",
+      "value": "PO-7702"
+    }
+  ],
+  "status": "approved",
+  "created": "2026-12-19T11:17:26+00:00",
+  "decided": "2026-12-19T11:17:44+00:00",
+  "reason": null,
+  "version": "0.2.0"
+}

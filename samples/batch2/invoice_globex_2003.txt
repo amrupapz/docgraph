@@ -1,0 +1,17 @@
+INVOICE
+
+From: Globex Ltd
+Bill To: Northwind Traders Pte Ltd
+Invoice Number: GX-2003
+Date: 2025-09-10
+Due Date: 2025-10-25
+Currency: USD
+Contract Ref: C-2025-014
+PO Number: PO-7790
+
+Items (description | qty | unit price | amount)
+- Logistics consulting, hours | 16 | 150.00 | 2,400.00
+
+Subtotal: 2,400.00
+Tax: 0.00
+Total: 2,400.00

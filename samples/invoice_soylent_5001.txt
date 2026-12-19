@@ -1,0 +1,16 @@
+INVOICE
+
+From: Soylent Pte Ltd
+Bill To: Northwind Traders Pte Ltd
+Invoice Number: SOY-5001
+Date: 2025-11-03
+Due Date: 2025-12-03
+Currency: SGD
+Contract Ref: C-2099-999
+
+Items (description | qty | unit price | amount)
+- Canteen catering, monthly | 1 | 2,400.00 | 2,400.00
+
+Subtotal: 2,400.00
+Tax: 216.00
+Total: 2,616.00

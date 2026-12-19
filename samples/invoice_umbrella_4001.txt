@@ -1,0 +1,14 @@
+INVOICE
+
+From: Umbrella Inc
+Bill To: Northwind Traders Pte Ltd
+Invoice Number: UMB-4001
+Date: 2025-07-20
+Contract Ref: C-2025-014
+
+Items (description | qty | unit price | amount)
+- Protective equipment kit | 5 | 80.00 | 400.00
+
+Subtotal: 400.00
+Tax: 36.00
+Total: 436.00

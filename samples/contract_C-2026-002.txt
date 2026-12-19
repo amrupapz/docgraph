@@ -1,0 +1,10 @@
+PILOT AGREEMENT
+
+Contract Number: C-2026-002
+Party A: Hooli Inc.
+Party B: Northwind Traders Pte Ltd
+Effective Date: 2026-06-01
+Expiration Date: 2026-11-30
+Payment Terms: Net 30
+
+The parties agree to a six-month pilot of route-optimisation software.

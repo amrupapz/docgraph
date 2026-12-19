@@ -1,0 +1,17 @@
+INVOICE
+
+From: ACME Corp.
+Bill To: Northwind Traders Pte Ltd
+Invoice Number: INV-1001
+Date: 2025-02-10
+Due Date: 2025-03-12
+Currency: SGD
+Contract Ref: C-2024-001
+
+Items (description | qty | unit price | amount)
+- Hex bolts M8, box of 500 | 20 | 45.00 | 900.00
+- Flat washers M8, box of 1000 | 10 | 18.50 | 185.00
+
+Subtotal: 1,085.00
+Tax: 97.65
+Total: 1,182.65

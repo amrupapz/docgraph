@@ -1,0 +1,13 @@
+MASTER SUPPLY AGREEMENT
+
+Contract Number: C-2024-001
+Party A: Acme Corporation
+Party B: Northwind Traders Pte Ltd
+Effective Date: 2024-01-01
+Expiration Date: 2025-12-31
+Payment Terms: Net 30
+
+This Agreement is entered into by the parties named above. Acme Corporation
+(hereinafter "Supplier") shall supply industrial fasteners and related goods to
+Northwind Traders Pte Ltd (hereinafter "Buyer") for the term of this agreement.
+Invoices shall reference this contract number.

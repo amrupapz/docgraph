@@ -1,0 +1,9 @@
+# Invoices whose due date gives more days than the governing contract's payment terms
+PREFIX dg: <https://example.org/docgraph/ontology#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?invoiceNumber ?contractNumber ?termsDays ?issued ?due
+WHERE {
+  ?inv dg:invoiceNumber ?invoiceNumber ; dg:issueDate ?issued ; dg:dueDate ?due ; dg:governedBy ?c .
+  ?c dg:contractNumber ?contractNumber ; dg:paymentTermsDays ?termsDays .
+  FILTER (?due > ?issued + STRDT(CONCAT("P", STR(?termsDays), "D"), xsd:dayTimeDuration))
+}

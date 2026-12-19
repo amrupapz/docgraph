@@ -1,0 +1,11 @@
+MAINTENANCE AGREEMENT
+
+Contract Number: C-2023-007
+Party A: Initech LLC
+Party B: Northwind Traders Pte Ltd
+Effective Date: 2023-01-01
+Expiration Date: 2024-06-30
+Payment Terms: Net 15
+
+Initech LLC shall maintain the Buyer's warehouse scanning equipment during the
+term of this agreement.

@@ -1,0 +1,11 @@
+# Invoices dated before their contract starts or after it expires
+PREFIX dg: <https://example.org/docgraph/ontology#>
+SELECT ?invoiceNumber ?vendor ?issued ?contractNumber ?start ?end
+WHERE {
+  ?inv dg:invoiceNumber ?invoiceNumber ; dg:issueDate ?issued ;
+       dg:issuedBy/dg:legalName ?vendor ; dg:governedBy ?c .
+  ?c dg:contractNumber ?contractNumber ; dg:effectiveDate ?start .
+  OPTIONAL { ?c dg:expirationDate ?end }
+  FILTER (?issued < ?start || (BOUND(?end) && ?issued > ?end))
+}
+ORDER BY ?issued
